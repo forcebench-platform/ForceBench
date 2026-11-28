@@ -411,7 +411,30 @@ class FaucetTurnTask(TaskRuntime):
         angle_rad = self._last_angle_rad_batch[env_id]
         report = evaluate_angle(angle_rad, episode_spec)
         report["detent_crossed"] = self._detent_crossed_batch[env_id]
-        report["success"] = self._detent_crossed_batch[env_id]
+        # evaluate_angle describes traversal only; the paper scores the full state.
+        report.pop("success", None)
+        report["scoring_protocol"] = "forcebench-paper-v1-faucet-turn"
+        report["final_angle_lower_bound_deg"] = episode_spec.detent_center_deg
+        report["final_angle_upper_bound_deg"] = (
+            episode_spec.detent_center_deg + episode_spec.max_final_angle_after_peak_deg
+        )
+        report["within_final_angle_tolerance"] = bool(
+            math.radians(report["final_angle_lower_bound_deg"]) <= angle_rad
+            <= math.radians(report["final_angle_upper_bound_deg"])
+        )
+        opening = float(env.gripper_open_fraction_tensor[env_id].item())
+        tcp_height = float(env.fingertip_midpoint_pos[env_id, 2].item())
+        report["gripper_open_fraction"] = opening
+        report["min_gripper_open_fraction"] = episode_spec.min_gripper_open_fraction
+        report["gripper_released"] = opening >= episode_spec.min_gripper_open_fraction
+        report["tcp_height_m"] = tcp_height
+        report["minimum_final_tcp_height_m"] = episode_spec.minimum_final_tcp_height_m
+        report["tcp_lifted_clear"] = tcp_height >= episode_spec.minimum_final_tcp_height_m
+        report["max_final_valve_speed_rad_s"] = episode_spec.max_final_valve_speed_rad_s
+        report["valve_stationary"] = bool(
+            abs(self._last_velocity_rad_s_batch[env_id])
+            <= episode_spec.max_final_valve_speed_rad_s
+        )
         report["valve_angular_velocity_rad_s"] = self._last_velocity_rad_s_batch[env_id]
         report["load_effort_nm"] = self._last_effort_nm_batch[env_id]
         report["water_visible"] = self._water_visible_batch[env_id]
