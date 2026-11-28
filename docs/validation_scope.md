@@ -9,6 +9,16 @@ The [2026-10-27 asset acquisition supplement](../validation/asset_acquisition_20
 records the later public-source download/build/import and eight-task GPU
 checks. Dated 2026-10-21 source/model records below retain their original scope.
 
+## 2026-11-28 paper completion correction
+
+The [paper completion correction](paper_completion_criteria.md) was checked with
+`python -m pytest tests -q`: **391 passed, 1 skipped**. The USD scene module was
+skipped because `pxr` is unavailable in the CPU test environment. The new tests
+execute the production runtime outcome hooks with synthetic measured states.
+`python tools/verify_paper_reference.py` also passed. No full GPU evaluation or
+success-rate reproduction was performed for this correction; earlier simulator
+receipts below retain their original source scope.
+
 ## Completed source and CPU corrections
 
 The source corrections include:
