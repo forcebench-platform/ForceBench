@@ -15,6 +15,7 @@ CRITERIA = (
         "resistance_not_detected",
         "The trajectory reached the designed high-resistance band.",
     ),
+    OutcomeCriterion("gripper_released", "gripper_not_released", "Gripper opening is at least 65 percent."),
     OutcomeCriterion("latch_broken", "drawer_latch_broken", "The breakaway latch remained intact.", expected=False),
 )
 

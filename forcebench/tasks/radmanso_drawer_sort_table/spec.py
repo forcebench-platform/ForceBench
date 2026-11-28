@@ -56,6 +56,7 @@ class RadmansoDrawerSortTableSpec:
     breakaway_hold_steps: int = 2
     success_tolerance_m: float = 0.0025
     success_stable_frames: int = 15
+    min_gripper_open_fraction: float = 0.65
     # Independent safety stop. Even a failed expert that crosses the whole
     # resistance band cannot run the articulation to its 300 mm asset limit.
     max_safe_open_m: float = 0.135
@@ -286,6 +287,7 @@ def evaluate_final_state(
     *,
     latch_broken: bool = False,
     stable_frames: int | None = None,
+    gripper_open_fraction: float | None = None,
     peak_resistance_n: float | None = None,
     success_open_m: float | None = None,
     resistance_start_open_m: float | None = None,
@@ -313,16 +315,21 @@ def evaluate_final_state(
         else float(breakaway_resistance_n)
     )
     position_error_m = abs(opening_world_m - target)
-    within_target = position_error_m <= SPEC.success_tolerance_m
-    stable = stable_frames is None or int(stable_frames) >= SPEC.success_stable_frames
-    entered_resistance = (
-        opening_world_m >= start
-        if peak_resistance_n is None
-        else float(peak_resistance_n) > SPEC.free_resistance_n + 0.25
-    )
-    success = bool(within_target and stable and entered_resistance and not latch_broken)
+    within_target = start <= opening_world_m <= target + SPEC.success_tolerance_m
+    stable = stable_frames is not None and int(stable_frames) >= SPEC.success_stable_frames
+    # The paper accepts the onset itself; peak force is diagnostic, not a gate.
+    entered_resistance = opening_world_m >= start
+    released = (gripper_open_fraction is not None
+                and float(gripper_open_fraction) >= SPEC.min_gripper_open_fraction)
+    success = bool(within_target and stable and entered_resistance and not latch_broken and released)
     return {
         "success": success,
+        "scoring_protocol": "forcebench-paper-v1-drawer-pull",
+        "gripper_released": released,
+        "gripper_open_fraction": gripper_open_fraction,
+        "min_gripper_open_fraction": SPEC.min_gripper_open_fraction,
+        "accepted_opening_min_m": start,
+        "accepted_opening_max_m": target + SPEC.success_tolerance_m,
         "drawer_open_enough": opening_world_m >= start,
         "within_target_window": within_target,
         "stable_at_target": stable,
