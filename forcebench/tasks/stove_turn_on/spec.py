@@ -67,6 +67,8 @@ class StoveTurnOnSpec:
     # Native task evaluation must finish near the post-drop minimum; merely
     # crossing it and stopping much farther forward is not sufficient.
     final_angle_tolerance_deg: float = 3.0
+    min_gripper_open_fraction: float = 0.80
+    min_final_tcp_lift_m: float = 0.03
     detent_peak_torque_nm: float = 0.12
     # Match faucet_turn: a fixed passive viscous torque -c * angular_velocity.
     damping_nm_s_rad: float = 0.055
@@ -246,7 +248,9 @@ def evaluate_angle(angle_rad: float, spec: StoveTurnOnSpec = SPEC) -> dict[str, 
     ignition_detent_crossed = angle_deg >= spec.success_angle_deg
     final_angle_error_deg = abs(angle_deg - spec.success_angle_deg)
     within_final_angle_tolerance = (
-        final_angle_error_deg <= spec.final_angle_tolerance_deg
+        math.radians(spec.success_angle_deg - spec.final_angle_tolerance_deg)
+        <= float(angle_rad)
+        <= math.radians(spec.success_angle_deg + spec.final_angle_tolerance_deg)
     )
     return {
         "success": ignition_detent_crossed and within_final_angle_tolerance,
