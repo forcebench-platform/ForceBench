@@ -25,6 +25,17 @@ paper's success rates.
 
 [验收报告](validation/public_report.json)记录了已检查的源码、资产、环境及运行范围。十个系统均使用真实数据和模型参数通过了短程 GPU 运行验证；八个任务均通过双环境 GPU 检查，Weight Sort 和 Nut Thread 另通过了单环境检查。论文中的成功率尚未通过这些检查重新复现。
 
+## Paper criteria correction / 论文判据修正
+
+The runtime success checks follow [Appendix A](https://arxiv.org/html/2610.19604v1#A1).
+The 2026-11-28 correction restores Faucet Turn's full terminal-state checks,
+Stove Turn's release and clearance, Drawer Pull's asymmetric opening interval
+and release, and Faucet Direction's explicit detent-crossing gate.
+See [criteria and regression checks](docs/paper_completion_criteria.md).
+
+2026-11-28 已按论文附录 A 修正上述公开评测判据，补充边界与运行时回归测试。
+论文结果表保持为历史参考；本次判据修复不代表重新完成全部模型评测。
+
 ## Getting started / 快速开始
 
 The registry and inspection tools need Python 3.11+ and no simulator.

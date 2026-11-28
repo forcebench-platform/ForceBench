@@ -449,11 +449,17 @@ class StoveTurnOnTask(TaskRuntime):
         episode_spec = self._episode_specs[env_id]
         report = evaluate_angle(self._last_angle_rad_batch[env_id], episode_spec)
         report["ignition_detent_crossed"] = self._detent_crossed_batch[env_id]
-        report["success"] = bool(
-            self._detent_crossed_batch[env_id]
-            and self._flame_visible_batch[env_id]
-            and report["within_final_angle_tolerance"]
-        )
+        report.pop("success", None)
+        report["scoring_protocol"] = "forcebench-paper-v1-stove-turn"
+        opening = float(env.gripper_open_fraction_tensor[env_id].item())
+        tcp_height = float(env.fingertip_midpoint_pos[env_id, 2].item())
+        minimum_height = self._knob_positions_m[env_id][2] + episode_spec.min_final_tcp_lift_m
+        report["gripper_open_fraction"] = opening
+        report["min_gripper_open_fraction"] = episode_spec.min_gripper_open_fraction
+        report["released"] = opening >= episode_spec.min_gripper_open_fraction
+        report["tcp_height_m"] = tcp_height
+        report["minimum_final_tcp_height_m"] = minimum_height
+        report["lifted_clear"] = tcp_height >= minimum_height
         report["knob_angular_velocity_rad_s"] = self._last_velocity_rad_s_batch[env_id]
         report["load_effort_nm"] = self._last_effort_nm_batch[env_id]
         report["load_resistance_nm"] = self._last_resistance_nm_batch[env_id]

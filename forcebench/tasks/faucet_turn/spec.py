@@ -88,7 +88,20 @@ class FaucetTurnSpec:
     expert_backoff_after_peak_deg: float = 0.65
     expert_backoff_tolerance_deg: float = 0.8
     expert_stop_speed_rad_s: float = 0.08
+    max_final_angle_after_peak_deg: float = 2.1
+    min_gripper_open_fraction: float = 0.65
+    min_final_tcp_lift_m: float = 0.09
+    max_final_valve_speed_rad_s: float = 0.01
     phase: str = "interactive_detent"
+
+    @property
+    def closed_grasp_reference_height_m(self) -> float:
+        return (self.valve_position_m[2] + self.lever_pivot_offset_m[2]
+                + self.expert_grasp_radius_m)
+
+    @property
+    def minimum_final_tcp_height_m(self) -> float:
+        return self.closed_grasp_reference_height_m + self.min_final_tcp_lift_m
 
     def validate(self) -> None:
         if not self.closed_angle_deg < self.detent_center_deg < self.open_limit_deg:

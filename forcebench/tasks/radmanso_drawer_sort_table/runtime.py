@@ -409,8 +409,8 @@ class RadmansoDrawerSortTableTask(TaskRuntime):
                 self._peak_axial_pull_n_batch[env_id], self.axial_pull_n(env, env_id)
             )
             at_target = (
-                abs(opening - self._success_open_m_batch[env_id])
-                <= SPEC.success_tolerance_m
+                self._resistance_start_open_m_batch[env_id] <= opening
+                <= self._success_open_m_batch[env_id] + SPEC.success_tolerance_m
             )
             self._stable_target_frames_batch[env_id] = (
                 self._stable_target_frames_batch[env_id] + 1
@@ -427,6 +427,7 @@ class RadmansoDrawerSortTableTask(TaskRuntime):
             self._selected_drawers[env_id],
             latch_broken=self._latch_broken_batch[env_id],
             stable_frames=self._stable_target_frames_batch[env_id],
+            gripper_open_fraction=float(env.gripper_open_fraction_tensor[env_id].item()),
             peak_resistance_n=self._peak_resistance_n_batch[env_id],
             success_open_m=self._success_open_m_batch[env_id],
             resistance_start_open_m=self._resistance_start_open_m_batch[env_id],
@@ -538,8 +539,8 @@ class RadmansoDrawerSortTableTask(TaskRuntime):
                 "max_safe_open_m": SPEC.max_safe_open_m,
             },
             "success_criterion": (
-                "drawer stable in target window after entering high resistance, "
-                "with breakaway latch intact"
+                "opening in [resistance onset, target + 2.5 mm] for 15 stable frames, "
+                "with breakaway latch intact and gripper at least 65 percent open"
             ),
             "cabinet_orientation_rpy_rad": [
                 SPEC.cabinet_roll_rad,

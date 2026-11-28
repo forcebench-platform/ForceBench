@@ -318,6 +318,7 @@ class FaucetForceTurnTask(FaucetTurnTask):
         env_id = int(env_id)
         episode_spec = self._episode_specs[env_id]
         report = evaluate_paper_turn_angle(self._last_angle_rad_batch[env_id], episode_spec)
+        report.pop("success", None)  # Angle-only verdict is not full-task success.
         report["correct_direction_detent_crossed"] = (
             self._correct_direction_detent_crossed_batch[env_id]
         )

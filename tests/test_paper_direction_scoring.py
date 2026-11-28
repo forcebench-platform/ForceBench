@@ -14,7 +14,7 @@ def test_paper_lower_bound_has_no_capture_band(direction, offset, success):
     report = evaluate_paper_turn_angle(math.radians(direction * (spec.detent_center_magnitude_deg + offset)), spec)
     assert report["final_angle_reached"] is success
     assert report["success"] is success
-    report.update(water_visible=True, gripper_released=True, tcp_lifted_clear=True, valve_stationary=True)
+    report.update(correct_direction_detent_crossed=True, water_visible=True, gripper_released=True, tcp_lifted_clear=True, valve_stationary=True)
     assert evaluate_report(report)["success"] is success
     assert not evaluate_paper_turn_angle(math.radians(-direction * (spec.detent_center_magnitude_deg + 10)), spec)["success"]
     if offset == 10:

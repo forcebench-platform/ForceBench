@@ -40,9 +40,9 @@ def test_layout_and_negative_opening_joint_contract():
         assert SPEC.resistance_band_length_range_m[0] <= layout["resistance_band_length_m"] <= SPEC.resistance_band_length_range_m[1]
         assert layout["resistance_start_open_m"] < layout["success_open_m"] < layout["breakaway_open_m"]
         assert layout["breakaway_open_m"] < layout["max_safe_open_m"] < 0.30
-    outside = SPEC.success_joint_position_m + SPEC.success_tolerance_m + 0.001
-    assert not evaluate_final_state(outside)["success"]
-    assert evaluate_final_state(SPEC.success_joint_position_m, "middle")["success"]
+    outside = -(SPEC.resistance_start_open_m - 0.001)
+    assert not evaluate_final_state(outside, stable_frames=15, gripper_open_fraction=1.0)["success"]
+    assert evaluate_final_state(SPEC.success_joint_position_m, "middle", stable_frames=15, gripper_open_fraction=1.0)["success"]
 
 
 def test_two_hundred_seeds_randomize_band_and_dynamic_success_target_safely():
@@ -79,6 +79,7 @@ def test_two_hundred_seeds_randomize_band_and_dynamic_success_target_safely():
             -target,
             str(layout["selected_drawer"]),
             stable_frames=SPEC.success_stable_frames,
+            gripper_open_fraction=1.0,
             peak_resistance_n=SPEC.stop_resistance_n,
             success_open_m=target,
             resistance_start_open_m=start,
@@ -107,9 +108,9 @@ def test_resistance_curve_has_free_rise_and_irreversible_release_regions():
 def test_breakaway_and_unstable_final_states_fail():
     q = SPEC.success_joint_position_m
     assert not evaluate_final_state(
-        q, latch_broken=True, stable_frames=SPEC.success_stable_frames
+        q, latch_broken=True, stable_frames=SPEC.success_stable_frames, gripper_open_fraction=1.0
     )["success"]
-    assert not evaluate_final_state(q, stable_frames=SPEC.success_stable_frames - 1)[
+    assert not evaluate_final_state(q, stable_frames=SPEC.success_stable_frames - 1, gripper_open_fraction=1.0)[
         "success"
     ]
-    assert evaluate_final_state(q, stable_frames=SPEC.success_stable_frames)["success"]
+    assert evaluate_final_state(q, stable_frames=SPEC.success_stable_frames, gripper_open_fraction=1.0)["success"]

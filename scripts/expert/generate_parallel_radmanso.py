@@ -74,7 +74,7 @@ PROFILE_ORDER = ("perfect", "uniform")
 PHASES = (
     "observe", "approach", "descend", "grasp", "bias", "pull_free",
     "intentional_slowdown", "intentional_pause", "resume_pull",
-    "resistance_rise", "stop_and_hold",
+    "resistance_rise", "stop_and_hold", "release", "release_settle",
 )
 PHASE_SCHEMA = {name: index for index, name in enumerate(PHASES)}
 
@@ -322,6 +322,9 @@ class ParallelRadmansoExpert:
                 break
         self.phase_ranges.append({"name": "pull", "start": start, "end": len(self.buffers[0])})
         self.hold(command, 0.0, "stop_and_hold", 90)
+        # Appendix A requires release as well as a stable, intact drawer.
+        self.hold(command, 1.0, "release", 30)
+        self.hold(command, 1.0, "release_settle", SPEC.success_stable_frames)
 
         reports = []
         for env_id in range(NUM_ENVS):
@@ -333,7 +336,7 @@ class ParallelRadmansoExpert:
             # The RADMANSO knob is small enough that a valid pinch can close
             # below 10 mm.  Task success is therefore based on the observed
             # drawer motion, resistance entry, stable target hold, and intact
-            # latch; finger aperture remains a diagnostic rather than a gate.
+            # latch and final release. Grasp-time aperture is diagnostic only.
             success = bool(report["success"] and triggered[env_id] and not failed[env_id])
             report.update({
                 "success": success,
@@ -449,7 +452,7 @@ try:
             "task": "radmanso_drawer_sort_table",
             "prompt": task.instruction(layout),
             "success": True,
-            "end_reason": "scripted_parallel_resistance_rise_stop_and_hold",
+            "end_reason": "scripted_parallel_resistance_stop_release_and_settle",
             "seed": seed,
             "initial_layout": layout,
             "final_success_report": reports[env_id],
@@ -473,7 +476,7 @@ try:
                 "wrist": [args.wrist_image_size, args.wrist_image_size, 3],
             },
             "phase_schema": PHASE_SCHEMA,
-            "scripted_expert_generator_version": "radmanso_resistance_stop_32env_tiled_v2_continuous_physics60",
+            "scripted_expert_generator_version": "radmanso_resistance_stop_release_v3_paper_completion",
             "scripted_expert_details": expert.details(env_id),
             "trajectory_profile": expert.profiles[env_id],
             "resistance_profile": {

@@ -36,6 +36,7 @@ HISTORICAL_CRITERIA = (
 )
 
 CRITERIA = (
+    HISTORICAL_CRITERIA[0],
     OutcomeCriterion(
         "final_angle_reached",
         "easy_direction_peak_not_reached",
